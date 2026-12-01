@@ -1,0 +1,32 @@
+:root {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #1f2328;
+  background: #f3f1ec;
+}
+body { margin: 0; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; border: 1px solid #b7afa2; background: #fff; border-radius: 6px; padding: 6px 12px; }
+button:disabled { cursor: progress; opacity: 0.7; }
+.app-header { display: flex; gap: 12px; align-items: baseline; padding: 12px 16px; background: #fff; border-bottom: 1px solid #ddd6ca; }
+.page { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
+.page h1 { margin: 0 0 16px; font-size: 1.4rem; }
+.muted { color: #575049; margin: 0; }
+.small { font-size: 0.85rem; }
+.layout { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 12px; align-items: start; }
+@media (max-width: 640px) { .layout { grid-template-columns: 1fr; } }
+.card { background: #fff; border: 1px solid #ddd6ca; border-radius: 8px; padding: 16px; }
+.customer-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.customer-list button { width: 100%; text-align: left; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; border-color: transparent; }
+.customer-list button:hover { background: #f7f4ee; }
+.customer-list button.selected { border-color: #7a5a12; background: #fbf3df; }
+.customer-name { font-weight: 600; grid-column: 1 / -1; }
+.tier { font-size: 0.75rem; padding: 1px 8px; border-radius: 999px; background: #ece7de; color: #3f3a33; }
+.tier-key { background: #f4e3b5; color: #5c430b; }
+.tier-wholesale { background: #dbe8f1; color: #1d4560; }
+.customer-form { display: grid; gap: 12px; }
+.form-header h2 { margin: 0 0 4px; font-size: 1.15rem; }
+.customer-form label { display: grid; gap: 4px; font-size: 0.9rem; }
+.customer-form input, .customer-form textarea { padding: 6px 8px; border: 1px solid #b7afa2; border-radius: 6px; }
+.form-actions { display: flex; gap: 12px; align-items: center; }
+.saved { color: #2f6b31; margin: 0; }
+.error { color: #9e2418; background: #fbe4e0; border-radius: 6px; padding: 8px; margin: 0; }

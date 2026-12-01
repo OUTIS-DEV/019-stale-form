@@ -1,0 +1,62 @@
+{
+  "id": "019-stale-form",
+  "number": "019",
+  "title": "Form Keeps Old Data",
+  "summary": "Picking another customer in the admin page keeps the previous customer's details in the form, and Save overwrites the new customer with them.",
+  "difficulty": "Beginner",
+  "type": "Debug",
+  "estimatedMinutes": 25,
+  "stack": [
+    "React",
+    "TypeScript"
+  ],
+  "skills": [
+    "React",
+    "component-state",
+    "forms",
+    "debugging",
+    "testing"
+  ],
+  "status": "live",
+  "incident": "Northgate Provisions' office staff keep trade customers' details up to date in a small React admin page: pick a customer from the list, edit the form, press Save changes. Hollin & Daughters rang because their delivery confirmation went to Marlow Fresh Foods' email address. Their record now holds Marlow's name, email and delivery notes, although the member of staff who last touched it only changed the phone number. The screen recording shows the heading switching to Hollin & Daughters while the fields still show Marlow's details.",
+  "expectedBehavior": [
+    "Picking a customer in the list shows that customer's saved details in every field of the form.",
+    "Save changes sends the picked customer's own details, with only the fields staff edited changed, to that customer's id.",
+    "Unsaved edits and the \"Saved.\" or error message belong to one customer and do not follow staff to the next one.",
+    "After a save, coming back to a customer shows the values that were saved."
+  ],
+  "evidence": [
+    "Screen recording 00:04 · clicks \"Hollin & Daughters\" · the row highlights, the heading changes to \"Hollin & Daughters\" and \"Account NP-1002\" · Business name, Email and Delivery notes still show Marlow Fresh Foods",
+    "Screen recording 00:09 · changes Phone to 0113 496 0999 · Save changes · \"Saved.\" · the list now shows \"Marlow Fresh Foods\" twice",
+    "DevTools › Network · PATCH /api/customers/c_1002 · Payload {\"name\":\"Marlow Fresh Foods\",\"email\":\"accounts@marlowfresh.example\",\"phone\":\"0113 496 0999\",\"deliveryNotes\":\"Loading bay at the rear. Deliver before 7am.\"}",
+    "18:30:00.000 [audit] c_1002 updated: name \"Hollin & Daughters\" -> \"Marlow Fresh Foods\", email \"orders@hollin.example\" -> \"accounts@marlowfresh.example\", phone \"0113 496 0185\" -> \"0113 496 0999\", …",
+    "npm test · customer admin page › shows the details of the customer you pick — expected Marlow Fresh Foods to equal Hollin & Daughters"
+  ],
+  "evidenceTitle": "screen recording, browser network tab and API log · one customer switch and one save",
+  "mission": "Reproduce the switch in the browser, work out why the heading follows the picked customer but the fields do not, then make the form show and save the picked customer's own details every time.",
+  "hints": [
+    "Pick a second customer. The heading changes but the inputs do not. Where does the heading get its text, and where do the inputs get theirs?",
+    "In src/components/CustomerForm.tsx the inputs read from draft, which comes from useState(...) built from the customer prop. React only uses that initial value the first time a component mounts. Does the form mount again when you pick another customer?",
+    "CustomersPage renders the same <CustomerForm> in the same place for every customer, so React reuses it with its old state. Give it key={selected.id} so each customer gets a fresh form (or reset the draft and message whenever customer.id changes)."
+  ],
+  "prerequisites": "You need Node.js 20+ (22 recommended) and npm. No database or Docker is required.",
+  "setup": [
+    {
+      "title": "Install dependencies",
+      "commands": "npm ci\ncp .env.example .env"
+    },
+    {
+      "title": "Run the API and the admin page",
+      "commands": "npm run api\nnpm run dev",
+      "note": "Use two terminals. The API listens on 127.0.0.1:3019 and logs every saved change; the page runs on localhost:5173. Pick a second customer and change only the phone, with the browser's Network tab open. Restart the API to get the original data back."
+    },
+    {
+      "title": "Run the tests",
+      "commands": "npm test",
+      "note": "The tests start the real API on a free port, drive the real page in a simulated browser and record every request the page sends."
+    }
+  ],
+  "investigate": "Open the page, pick a second customer and compare the heading with the fields. Save a small change with the Network tab open and read the PATCH payload and the [audit] line in the API terminal. Then follow the data: CustomersPage passes the selected customer to CustomerForm, and CustomerForm builds its draft from that prop. Ask when that draft is created and whether React creates a new form when the selected customer changes. Keep the API contract and the page's behaviour for the first customer.",
+  "testCommand": "npm test",
+  "verifyNote": "The API contract tests and three page tests pass on the starter. Two page tests intentionally fail until the bug is fixed: after picking Hollin & Daughters the form must show their details, and saving must send Hollin & Daughters' own details to /api/customers/c_1002."
+}
